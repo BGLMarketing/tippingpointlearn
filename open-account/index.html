@@ -1330,6 +1330,8 @@ function recordConsentTimestamp(prefix, key, checked){
 /* ---------- banking / company steps ---------- */
 function bankingStepHtml(){
   const isCorporate = state.accountType === 'corporate';
+  const isIndividual = state.accountType === 'individual';
+  const today = new Date().toISOString().slice(0, 10);
   return `
   <h2 class="aow-step-title">Banking &amp; direct settlement</h2>
   <p class="aow-step-sub">Used to settle proceeds from your investments. Your CSCS Clearing House Number (CHN) isn't needed yet — BGL assigns this once your account is opened.</p>
@@ -1339,6 +1341,13 @@ function bankingStepHtml(){
       ${bankNameField('banking')}
       ${textField('banking','accountName','Account name',true)}
       ${digitField('banking','accountNumber','Account number',10,true)}
+      ${isIndividual ? `
+      ${textField('banking','bankBranch','Bank branch',true)}
+      <div class="field">
+        <label>Date account opened<span class="req">*</span></label>
+        <input type="date" max="${today}" data-field="banking.accountOpenedDate" data-required="true">
+        <div class="err-msg">This field is required.</div>
+      </div>` : ''}
       ${selectField('banking','sourceOfFunds','Source of funds',['Salary','Business income','Investments','Inheritance','Other'],true)}
       <div class="field" data-radio-group="banking.accountType">
         <label>Account type<span class="req">*</span></label>
@@ -1712,6 +1721,7 @@ function reviewStepHtml(){
   html += `<div class="review-group"><h4>Banking <span class="edit-link" onclick="jumpToStep(getBankingStepIndex())">Edit</span></h4>
     ${reviewRow('Bank', f.banking.bankName)}
     ${reviewRow('Account number', f.banking.accountNumber)}
+    ${f.accountType === 'individual' ? reviewRow('Bank branch', f.banking.bankBranch) + reviewRow('Date account opened', f.banking.accountOpenedDate) : ''}
     ${f.accountType === 'minor'
       ? reviewRow('Settlement mode', f.banking.settlementMode) + reviewRow('CSCS / CH number', [f.banking.cscsNumber, f.banking.chNumber].filter(Boolean).join(' / '))
       : reviewRow('Account type', f.banking.accountType) + reviewRow('Direct settlement', f.banking.directSettlement)}

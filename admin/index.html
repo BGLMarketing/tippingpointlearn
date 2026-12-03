@@ -1933,6 +1933,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ${detailRow('CH number', banking.chNumber)}
         ${detailRow('Preferred contact method', [banking.commPhoneCall && 'Phone call', banking.commTextMessage && 'Text message', banking.commEmail && 'Email'].filter(Boolean).join(', '))}
       ` : `
+        ${detailRow('Bank branch', banking.bankBranch)}
+        ${detailRow('Date account opened', banking.accountOpenedDate)}
         ${detailRow('Account type', banking.accountType)}
         ${detailRow('Direct settlement', banking.directSettlement)}
         ${detailRow('Source of funds', banking.sourceOfFunds)}

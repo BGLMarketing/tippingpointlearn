@@ -148,6 +148,12 @@ page like `/faq` or `/waitlist`.
   twice this session at just 10-11 functions). The check "fails open"
   on any error, both server- and client-side — a broken lookup should
   never block a legitimate applicant from submitting.
+- **Individual bank details**: the Banking step also asks Individual
+  applicants for their **Bank branch** and **Date account opened**
+  (both required; the date can't be in the future), stored as
+  `bankBranch` / `accountOpenedDate` in `banking_details` alongside the
+  existing fields, and shown on the review step and in admin. Occupation
+  (personal details) and Source of funds (banking) were already asked.
 - **Minor account type** — built from BGL's separate Minors KYC form
   (a genuinely different document, not a variant of the adult one).
   Four extra wizard steps beyond the type selection: the minor's own
