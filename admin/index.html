@@ -771,7 +771,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="tab-btn active" id="tab-articles" onclick="switchTab('articles')">Learn articles</button>
       <button class="tab-btn" id="tab-applications" onclick="switchTab('applications')">Account applications</button>
       <button class="tab-btn" id="tab-referrals" onclick="switchTab('referrals')">Referral codes</button>
-      <button class="tab-btn" id="tab-ipo" onclick="switchTab('ipo')">Dangote IPO</button>
       <button class="tab-btn" id="tab-admins" onclick="switchTab('admins')" style="display:none;">Manage admins</button>
     </div>
 
@@ -979,79 +978,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </table>
     </div>
 
-    <div id="ipo-panel" hidden>
-
-      <div class="form-card" style="margin-bottom:24px;">
-        <h3>Payment account</h3>
-        <p style="font-size:14px; color:rgba(22,36,26,0.65); margin-bottom:20px; line-height:1.55;">Shown to subscribers as where to pay their IPO amount. Update this before the offer opens.</p>
-        <form id="ipo-payment-account-form">
-          <div class="field-row">
-            <div class="field">
-              <label for="ipo-pa-bank">Bank name</label>
-              <input type="text" id="ipo-pa-bank" placeholder="e.g. Access Bank">
-            </div>
-            <div class="field">
-              <label for="ipo-pa-account-name">Account name</label>
-              <input type="text" id="ipo-pa-account-name" placeholder="e.g. BGL Securities Limited">
-            </div>
-          </div>
-          <div class="field">
-            <label for="ipo-pa-account-number">Account number (NGN)</label>
-            <input type="text" id="ipo-pa-account-number" placeholder="e.g. 0123456789">
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="ipo-pa-account-number-usd">Account number (USD)</label>
-              <input type="text" id="ipo-pa-account-number-usd" placeholder="e.g. 0123456789">
-            </div>
-            <div class="field">
-              <label for="ipo-pa-account-number-gbp">Account number (GBP)</label>
-              <input type="text" id="ipo-pa-account-number-gbp" placeholder="e.g. 0123456789">
-            </div>
-          </div>
-          <p style="font-size:12.5px; color:rgba(22,36,26,0.5); margin:-6px 0 14px;">Bank name and account name are shared across all three currency accounts — only the account number differs.</p>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save payment account</button>
-          </div>
-          <div class="form-status" id="ipo-payment-account-status"></div>
-        </form>
-      </div>
-
-      <div id="ipo-list-view">
-        <div class="filter-row">
-          <div class="field">
-            <label for="ipo-status-filter">Status</label>
-            <select id="ipo-status-filter" onchange="loadIpoSubscriptions()">
-              <option value="">All statuses</option>
-              <option value="payment_pending">Payment pending</option>
-              <option value="payment_confirmed">Payment confirmed</option>
-              <option value="payment_unconfirmed">Payment unconfirmed</option>
-              <option value="pending_execution">Pending execution</option>
-              <option value="executed">Executed</option>
-              <option value="allotted">Allotted</option>
-            </select>
-          </div>
-          <div class="field grow">
-            <label for="ipo-search">Search</label>
-            <input type="text" id="ipo-search" placeholder="Name, email, or reference" oninput="loadIpoSubscriptions()">
-          </div>
-          <button class="btn btn-ghost" onclick="exportIpoSubscriptions()">Export CSV</button>
-        </div>
-
-        <table class="article-table">
-          <thead>
-            <tr><th>Reference</th><th>Applicant</th><th>Type</th><th>Units</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr>
-          </thead>
-          <tbody id="ipo-table-body">
-            <tr class="empty-row"><td colspan="8">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div id="ipo-detail-view" hidden></div>
-
-    </div>
-
     <div id="admins-panel" hidden>
       <p style="font-size:14px; color:rgba(22,36,26,0.65); margin-bottom:20px; line-height:1.55;">
         Every Supabase Auth user below can sign in to this dashboard. Assigning a role here controls which
@@ -1167,42 +1093,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="confirmEditReferredBy()">Save</button>
     <div class="form-status" id="edit-referred-by-modal-status"></div>
-  </div>
-</div>
-
-<!-- ===== Payment unconfirmed modal (IPO) ===== -->
-<div class="modal-overlay" id="ipoUnconfirmedModalOverlay" onclick="if(event.target===this) closeIpoUnconfirmedModal()">
-  <div class="modal" role="dialog" aria-modal="true">
-    <button class="modal-close" onclick="closeIpoUnconfirmedModal()" aria-label="Close">✕</button>
-    <div class="eyebrow">Payment not confirmed</div>
-    <h3>Mark payment unconfirmed</h3>
-    <p class="sub">The applicant will be emailed this note, so keep it clear and specific about what's needed from them.</p>
-    <div class="field">
-      <label for="ipo-unconfirmed-note">Reason / what's needed</label>
-      <textarea id="ipo-unconfirmed-note" style="min-height:90px;"></textarea>
-    </div>
-    <button class="btn btn-primary" style="width:100%; padding:13px; background:#b3452f;" onclick="confirmIpoUnconfirmed()">Mark payment unconfirmed</button>
-    <div class="form-status" id="ipo-unconfirmed-modal-status"></div>
-  </div>
-</div>
-
-<!-- ===== Mark allotted modal (IPO) ===== -->
-<div class="modal-overlay" id="ipoAllottedModalOverlay" onclick="if(event.target===this) closeIpoAllottedModal()">
-  <div class="modal" role="dialog" aria-modal="true">
-    <button class="modal-close" onclick="closeIpoAllottedModal()" aria-label="Close">✕</button>
-    <div class="eyebrow">Allotment</div>
-    <h3>Mark as allotted</h3>
-    <p class="sub">Enter the final number of units allotted. This will email the applicant their allotment.</p>
-    <div class="field">
-      <label for="ipo-allotted-units">Units allotted</label>
-      <input type="number" id="ipo-allotted-units" min="1" step="1">
-    </div>
-    <div class="field">
-      <label for="ipo-allotted-note">Optional note</label>
-      <textarea id="ipo-allotted-note" style="min-height:70px;"></textarea>
-    </div>
-    <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="confirmIpoAllotted()">Confirm allotment</button>
-    <div class="form-status" id="ipo-allotted-modal-status"></div>
   </div>
 </div>
 
@@ -1511,21 +1401,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     ]);
   };
 
-  window.exportIpoSubscriptions = function(){
-    downloadCsv(`dangote-ipo-subscriptions-${todayStamp()}.csv`, currentIpoSubscriptionsList, [
-      { label: 'Reference', key: 'subscription_reference' },
-      { label: 'Applicant name', key: 'applicant_name' },
-      { label: 'Email', key: 'applicant_email' },
-      { label: 'Investor type', key: 'investor_type' },
-      { label: 'Units', key: 'number_of_units' },
-      { label: 'Amount payable (NGN)', key: 'amount_payable' },
-      { label: 'Status', value: r => (r.status || '').replace(/_/g,' ') },
-      { label: 'Referred by', key: 'referred_by' },
-      { label: 'Submitted', value: r => r.submitted_at ? new Date(r.submitted_at).toISOString() : '' },
-      { label: 'Units allotted', key: 'units_allotted' }
-    ]);
-  };
-
   async function loadArticles(){
     const { data, error } = await sb
       .from('articles')
@@ -1671,20 +1546,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('tab-articles').classList.toggle('active', tab === 'articles');
     document.getElementById('tab-applications').classList.toggle('active', tab === 'applications');
     document.getElementById('tab-referrals').classList.toggle('active', tab === 'referrals');
-    document.getElementById('tab-ipo').classList.toggle('active', tab === 'ipo');
     document.getElementById('tab-admins').classList.toggle('active', tab === 'admins');
     document.getElementById('articles-panel').hidden = tab !== 'articles';
     document.getElementById('applications-panel').hidden = tab !== 'applications';
     document.getElementById('referrals-panel').hidden = tab !== 'referrals';
-    document.getElementById('ipo-panel').hidden = tab !== 'ipo';
     document.getElementById('admins-panel').hidden = tab !== 'admins';
 
-    const titles = { articles: 'Manage articles', applications: 'Account opening applications', referrals: 'Referral codes', ipo: 'Dangote IPO subscriptions', admins: 'Manage admins' };
+    const titles = { articles: 'Manage articles', applications: 'Account opening applications', referrals: 'Referral codes', admins: 'Manage admins' };
     document.getElementById('dashboard-title').textContent = titles[tab];
 
     if(tab === 'applications') loadApplications();
     if(tab === 'referrals') loadReferralCodes();
-    if(tab === 'ipo'){ loadIpoSubscriptions(); loadIpoPaymentAccount(); }
     if(tab === 'admins') loadAdminRoles();
   };
 
@@ -2061,6 +1933,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ${detailRow('CH number', banking.chNumber)}
         ${detailRow('Preferred contact method', [banking.commPhoneCall && 'Phone call', banking.commTextMessage && 'Text message', banking.commEmail && 'Email'].filter(Boolean).join(', '))}
       ` : `
+        ${detailRow('Bank branch', banking.bankBranch)}
+        ${detailRow('Date account opened', banking.accountOpenedDate)}
         ${detailRow('Account type', banking.accountType)}
         ${detailRow('Direct settlement', banking.directSettlement)}
         ${detailRow('Source of funds', banking.sourceOfFunds)}
@@ -2486,371 +2360,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       await callStatusUpdate({ action: 'edit_referred_by', applicationId: currentApplication.id, referredBy, reason });
       closeEditReferredByModal();
       await viewApplication(currentApplication.id);
-    } catch(err){
-      statusEl.textContent = err.message;
-      statusEl.className = 'form-status error';
-    }
-  };
-
-  /* ============================================================
-     DANGOTE IPO SUBSCRIPTIONS
-     ============================================================ */
-  let currentIpoSubscription = null;
-  let currentIpoSubscriptionsList = []; // for CSV export
-
-  function formatNaira(n){
-    if(n === null || n === undefined) return '—';
-    return '₦' + Number(n).toLocaleString('en-NG');
-  }
-
-  let currentIpoPaymentAccountId = null;
-
-  async function loadIpoPaymentAccount(){
-    const statusEl = document.getElementById('ipo-payment-account-status');
-    statusEl.textContent = '';
-    statusEl.className = 'form-status';
-
-    const { data, error } = await sb.from('ipo_payment_account').select('*').limit(1).maybeSingle();
-    if(error){
-      statusEl.textContent = 'Could not load the payment account: ' + error.message;
-      statusEl.className = 'form-status error';
-      return;
-    }
-    if(!data) return; // seeded row should always exist, but don't blow up if it doesn't
-    currentIpoPaymentAccountId = data.id;
-    document.getElementById('ipo-pa-bank').value = data.bank_name || '';
-    document.getElementById('ipo-pa-account-name').value = data.account_name || '';
-    document.getElementById('ipo-pa-account-number').value = data.account_number || '';
-    document.getElementById('ipo-pa-account-number-usd').value = data.account_number_usd || '';
-    document.getElementById('ipo-pa-account-number-gbp').value = data.account_number_gbp || '';
-  }
-
-  document.getElementById('ipo-payment-account-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const statusEl = document.getElementById('ipo-payment-account-status');
-    statusEl.textContent = '';
-    statusEl.className = 'form-status';
-
-    if(!currentIpoPaymentAccountId){
-      statusEl.textContent = 'Payment account record not loaded yet — try reopening this tab.';
-      statusEl.className = 'form-status error';
-      return;
-    }
-
-    const { data: { session } } = await sb.auth.getSession();
-    const { error } = await sb.from('ipo_payment_account').update({
-      bank_name: document.getElementById('ipo-pa-bank').value.trim(),
-      account_name: document.getElementById('ipo-pa-account-name').value.trim(),
-      account_number: document.getElementById('ipo-pa-account-number').value.trim(),
-      account_number_usd: document.getElementById('ipo-pa-account-number-usd').value.trim(),
-      account_number_gbp: document.getElementById('ipo-pa-account-number-gbp').value.trim(),
-      updated_at: new Date().toISOString(),
-      updated_by: session ? session.user.email : null
-    }).eq('id', currentIpoPaymentAccountId);
-
-    if(error){
-      statusEl.textContent = error.message;
-      statusEl.className = 'form-status error';
-      return;
-    }
-    statusEl.textContent = 'Saved.';
-    statusEl.className = 'form-status success';
-  });
-
-  async function loadIpoSubscriptions(){
-    const listView = document.getElementById('ipo-list-view');
-    const detailView = document.getElementById('ipo-detail-view');
-    listView.hidden = false;
-    detailView.hidden = true;
-
-    const tbody = document.getElementById('ipo-table-body');
-    const statusFilter = document.getElementById('ipo-status-filter').value;
-    const search = document.getElementById('ipo-search').value.trim().toLowerCase();
-
-    let query = sb.from('ipo_subscriptions').select('*').order('submitted_at', { ascending: false });
-    if(statusFilter) query = query.eq('status', statusFilter);
-
-    const { data, error } = await query;
-    if(error){
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="8">Error loading subscriptions: ${escapeHtml(error.message)}</td></tr>`;
-      return;
-    }
-
-    let rows = data || [];
-    if(search){
-      rows = rows.filter(r =>
-        (r.applicant_name || '').toLowerCase().includes(search) ||
-        (r.applicant_email || '').toLowerCase().includes(search) ||
-        (r.subscription_reference || '').toLowerCase().includes(search)
-      );
-    }
-    currentIpoSubscriptionsList = rows;
-
-    if(rows.length === 0){
-      tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No subscriptions match.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = rows.map(s => {
-      const date = new Date(s.submitted_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
-      return `<tr>
-        <td style="font-family:'IBM Plex Mono', monospace; font-size:12.5px;">${escapeHtml(s.subscription_reference)}</td>
-        <td>${escapeHtml(s.applicant_name || '—')}</td>
-        <td style="text-transform:capitalize;">${escapeHtml(s.investor_type)}</td>
-        <td>${s.number_of_units ? Number(s.number_of_units).toLocaleString() : '—'}</td>
-        <td>${formatNaira(s.amount_payable)}</td>
-        <td>${date}</td>
-        <td><span class="status-pill status-${s.status}">${s.status.replace(/_/g,' ')}</span></td>
-        <td class="table-actions"><button class="link-btn" onclick="viewIpoSubscription('${s.id}')">View</button></td>
-      </tr>`;
-    }).join('');
-  }
-
-  window.viewIpoSubscription = async function(id){
-    document.getElementById('ipo-list-view').hidden = true;
-    const detailView = document.getElementById('ipo-detail-view');
-    detailView.hidden = false;
-    detailView.innerHTML = '<p style="color:rgba(22,36,26,0.5);">Loading…</p>';
-
-    const [{ data: sub, error: subErr }, { data: docs }, { data: history }] = await Promise.all([
-      sb.from('ipo_subscriptions').select('*').eq('id', id).single(),
-      sb.from('ipo_subscription_documents').select('*').eq('subscription_id', id),
-      sb.from('ipo_subscription_status_history').select('*').eq('subscription_id', id).order('changed_at', { ascending: true })
-    ]);
-
-    if(subErr || !sub){
-      detailView.innerHTML = `<p style="color:#b3452f;">Could not load this subscription.</p><button class="link-btn" onclick="backToIpoList()">← Back to list</button>`;
-      return;
-    }
-
-    currentIpoSubscription = sub;
-
-    const investor = sub.investor_info || {};
-    const corporate = sub.corporate_info || {};
-    const joint = sub.joint_applicant_info || {};
-    const cscs = sub.cscs_info || {};
-    const banking = sub.banking_info || {};
-
-    let corporateHtml = '';
-    if(sub.investor_type === 'corporate' && corporate.companyName){
-      corporateHtml = `<div class="detail-section">
-        <h4>Corporate details</h4>
-        ${detailRow('Registered name', corporate.companyName)}
-        ${detailRow('RC number', corporate.rcNumber)}
-        ${detailRow('Email', corporate.email)}
-        ${detailRow('Phone', corporate.phone)}
-      </div>`;
-    }
-
-    const investorName = [investor.title, investor.surname, investor.firstName || investor.otherNames].filter(Boolean).join(' ');
-    const investorHtml = `<div class="detail-section">
-      <h4>${sub.investor_type === 'corporate' ? 'Contact person' : 'Investor'}</h4>
-      ${detailRow('Name', investorName)}
-      ${detailRow('Email', investor.email)}
-      ${detailRow('Phone', investor.phone)}
-      ${sub.investor_type !== 'corporate' ? detailRow('State / LGA of origin', [investor.stateOrigin, investor.lgaOrigin].filter(Boolean).join(' / ')) : ''}
-    </div>`;
-
-    let jointHtml = '';
-    if(sub.investor_type === 'joint' && joint.surname){
-      const jointName = [joint.title, joint.surname, joint.firstName].filter(Boolean).join(' ');
-      jointHtml = `<div class="detail-section">
-        <h4>Joint applicant</h4>
-        ${detailRow('Name', jointName)}
-        ${detailRow('Phone', joint.phone)}
-      </div>`;
-    }
-
-    const cscsHtml = `<div class="detail-section">
-      <h4>CSCS &amp; stockbroker</h4>
-      ${detailRow('CHN', cscs.chn)}
-      ${detailRow('Stockbroker', cscs.stockbrokerName)}
-      ${detailRow('Member code', cscs.memberCode)}
-    </div>`;
-
-    const bankingHtml = `<div class="detail-section">
-      <h4>Banking</h4>
-      ${detailRow('Bank', banking.bankName === 'Other' ? banking.bankNameOther : banking.bankName)}
-      ${detailRow('Account number', banking.accountNumber)}
-      ${detailRow('BVN', banking.bvn)}
-    </div>`;
-
-    const docsHtml = `<div class="detail-section">
-      <h4>Documents (${(docs || []).length})</h4>
-      <div class="doc-list">
-        ${(docs && docs.length) ? docs.map(d => `
-          <div class="doc-item">
-            <div>
-              <div class="doc-name">${escapeHtml(d.document_type)}</div>
-              <div class="doc-meta">${escapeHtml(d.file_name)}</div>
-            </div>
-            <button class="link-btn" onclick="viewIpoDocument('${d.storage_path}')">View</button>
-          </div>`).join('') : '<p style="font-size:13px; color:rgba(22,36,26,0.5);">No documents uploaded.</p>'}
-      </div>
-    </div>`;
-
-    const historyHtml = `<div class="detail-section">
-      <h4>Status history</h4>
-      <ul class="history-list">
-        ${(history || []).map(h => `<li>${escapeHtml(h.status.replace(/_/g,' '))} — ${escapeHtml(h.changed_by)} — ${new Date(h.changed_at).toLocaleString()}${h.note ? ' — ' + escapeHtml(h.note) : ''}</li>`).join('')}
-      </ul>
-    </div>`;
-
-    const actions = renderIpoActionButtons(sub);
-
-    detailView.innerHTML = `
-      <a class="link-btn back-link" onclick="backToIpoList()">← Back to list</a>
-      <div class="detail-panel">
-        <div class="detail-overview">
-          <div>
-            <h3>${escapeHtml(sub.applicant_name || 'Untitled subscription')}</h3>
-            <div class="ref">${escapeHtml(sub.subscription_reference)} · <span class="status-pill status-${sub.status}">${sub.status.replace(/_/g,' ')}</span></div>
-          </div>
-          <div class="detail-actions">${actions}</div>
-        </div>
-        ${detailRow('Investor type', capitalize(sub.investor_type))}
-        ${detailRow('Email', sub.applicant_email)}
-        ${detailRow('Phone', sub.applicant_phone)}
-        ${detailRow('Units', sub.number_of_units ? Number(sub.number_of_units).toLocaleString() : null)}
-        ${detailRow('Amount payable', formatNaira(sub.amount_payable))}
-        ${detailRow('Submitted', new Date(sub.submitted_at).toLocaleString())}
-        ${sub.units_allotted ? detailRow('Units allotted', Number(sub.units_allotted).toLocaleString()) : ''}
-        ${sub.admin_note ? detailRow('Admin note', sub.admin_note) : ''}
-        <div style="margin-top:22px;">
-          ${corporateHtml}
-          ${investorHtml}
-          ${jointHtml}
-          ${cscsHtml}
-          ${bankingHtml}
-          ${docsHtml}
-          ${historyHtml}
-        </div>
-      </div>
-    `;
-  };
-
-  function renderIpoActionButtons(sub){
-    let buttons = '';
-    if(sub.status === 'payment_pending' || sub.status === 'payment_unconfirmed'){
-      buttons += `<button class="btn btn-primary" onclick="confirmIpoPayment('${sub.id}')">Confirm payment</button>`;
-      buttons += `<button class="btn btn-ghost" style="color:#b3452f; border-color:#b3452f;" onclick="openIpoUnconfirmedModal('${sub.id}')">Mark payment unconfirmed</button>`;
-    }
-    if(sub.status === 'payment_confirmed'){
-      buttons += `<button class="btn btn-primary" onclick="moveIpoToPendingExecution('${sub.id}')">Move to pending execution</button>`;
-    }
-    if(sub.status === 'pending_execution'){
-      buttons += `<button class="btn btn-primary" onclick="markIpoExecuted('${sub.id}')">Mark executed</button>`;
-    }
-    if(sub.status === 'executed'){
-      buttons += `<button class="btn btn-primary" onclick="openIpoAllottedModal('${sub.id}')">Mark allotted</button>`;
-    }
-    return buttons;
-  }
-
-  window.backToIpoList = function(){
-    document.getElementById('ipo-detail-view').hidden = true;
-    document.getElementById('ipo-list-view').hidden = false;
-    loadIpoSubscriptions();
-  };
-
-  window.viewIpoDocument = async function(storagePath){
-    const { data, error } = await sb.storage.from('ipo-documents').createSignedUrl(storagePath, 600);
-    if(error || !data){
-      alert('Could not open this document: ' + (error ? error.message : 'unknown error'));
-      return;
-    }
-    window.open(data.signedUrl, '_blank', 'noopener');
-  };
-
-  async function callIpoStatusUpdate(payload){
-    const token = await getAuthToken();
-    const res = await fetch('/api/update-status', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ domain: 'ipo', ...payload })
-    });
-    const result = await res.json();
-    if(!res.ok) throw new Error(result.error || 'Something went wrong.');
-    return result;
-  }
-
-  window.confirmIpoPayment = async function(id){
-    try{
-      await callIpoStatusUpdate({ subscriptionId: id, newStatus: 'payment_confirmed' });
-      await viewIpoSubscription(id);
-    } catch(err){
-      alert(err.message);
-    }
-  };
-
-  window.moveIpoToPendingExecution = async function(id){
-    try{
-      await callIpoStatusUpdate({ subscriptionId: id, newStatus: 'pending_execution' });
-      await viewIpoSubscription(id);
-    } catch(err){
-      alert(err.message);
-    }
-  };
-
-  window.markIpoExecuted = async function(id){
-    try{
-      await callIpoStatusUpdate({ subscriptionId: id, newStatus: 'executed' });
-      await viewIpoSubscription(id);
-    } catch(err){
-      alert(err.message);
-    }
-  };
-
-  window.openIpoUnconfirmedModal = function(id){
-    currentIpoSubscription = { id };
-    document.getElementById('ipo-unconfirmed-note').value = '';
-    document.getElementById('ipo-unconfirmed-modal-status').textContent = '';
-    document.getElementById('ipoUnconfirmedModalOverlay').classList.add('open');
-  };
-  window.closeIpoUnconfirmedModal = function(){
-    document.getElementById('ipoUnconfirmedModalOverlay').classList.remove('open');
-  };
-  window.confirmIpoUnconfirmed = async function(){
-    const note = document.getElementById('ipo-unconfirmed-note').value.trim();
-    const statusEl = document.getElementById('ipo-unconfirmed-modal-status');
-    if(note.length < 5){
-      statusEl.textContent = 'Please provide a short note of at least 5 characters.';
-      statusEl.className = 'form-status error';
-      return;
-    }
-    try{
-      await callIpoStatusUpdate({ subscriptionId: currentIpoSubscription.id, newStatus: 'payment_unconfirmed', note });
-      closeIpoUnconfirmedModal();
-      await viewIpoSubscription(currentIpoSubscription.id);
-    } catch(err){
-      statusEl.textContent = err.message;
-      statusEl.className = 'form-status error';
-    }
-  };
-
-  window.openIpoAllottedModal = function(id){
-    currentIpoSubscription = { id };
-    document.getElementById('ipo-allotted-units').value = '';
-    document.getElementById('ipo-allotted-note').value = '';
-    document.getElementById('ipo-allotted-modal-status').textContent = '';
-    document.getElementById('ipoAllottedModalOverlay').classList.add('open');
-  };
-  window.closeIpoAllottedModal = function(){
-    document.getElementById('ipoAllottedModalOverlay').classList.remove('open');
-  };
-  window.confirmIpoAllotted = async function(){
-    const unitsAllotted = Number(document.getElementById('ipo-allotted-units').value);
-    const note = document.getElementById('ipo-allotted-note').value.trim();
-    const statusEl = document.getElementById('ipo-allotted-modal-status');
-    if(!unitsAllotted || unitsAllotted < 1){
-      statusEl.textContent = 'Enter a valid number of units allotted.';
-      statusEl.className = 'form-status error';
-      return;
-    }
-    try{
-      await callIpoStatusUpdate({ subscriptionId: currentIpoSubscription.id, newStatus: 'allotted', unitsAllotted, note: note || undefined });
-      closeIpoAllottedModal();
-      await viewIpoSubscription(currentIpoSubscription.id);
     } catch(err){
       statusEl.textContent = err.message;
       statusEl.className = 'form-status error';
