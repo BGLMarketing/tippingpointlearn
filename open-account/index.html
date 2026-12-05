@@ -19,7 +19,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tipping Point — Open an Account with BGL</title>
+<title>Tipping Point | Open an Account with BGL</title>
 
 <!-- Brevo form dependencies (required by their submission script — kept for the
      "Join the waitlist" modal shared with the rest of the site) -->
@@ -427,7 +427,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span class="eyebrow" style="margin:0;">Powered by BGL Securities</span>
     </div>
     <h1>Open an account with BGL</h1>
-    <p class="lead">Start investing in Nigerian stocks in a few guided steps. Choose Individual, Joint, or Corporate — you'll need a valid ID, a recent utility bill, and a passport photograph on hand.</p>
+    <p class="lead">Start investing in Nigerian stocks in a few guided steps. Choose Individual, Joint, or Corporate. You will need a valid ID, a recent utility bill, and a passport photograph on hand.</p>
   </div>
 </header>
 
@@ -438,7 +438,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="aowEntry">
       <h2>Ready to begin?</h2>
       <p>The application takes about 10 minutes. You can go back and edit any step before submitting.</p>
-      <button class="btn btn-primary" onclick="startWizard()">Open an Account with BGL</button>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="startWizard('new')">Open an account with BGL</button>
+        <button class="btn btn-ghost" onclick="startWizard('reactivation')">Reactivate your BGL account</button>
+      </div>
       <div style="margin-top:20px; display:flex; gap:18px; justify-content:center; flex-wrap:wrap; font-size:13px;">
         <a href="/referral-status" style="color:var(--green-deep); font-weight:600;">Check your referrals</a>
         <button type="button" onclick="openReferModal()" style="background:none; border:none; padding:0; color:var(--green-deep); font-weight:600; font-size:13px; cursor:pointer; text-decoration:underline;">Refer someone to BGL</button>
@@ -467,9 +470,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="aowSuccess" style="display:none;">
       <div class="success-check">✓</div>
       <h2>Application received</h2>
-      <p>We've sent your account opening request to the BGL team for review.</p>
+      <p>We have sent your account opening request to the BGL team for review.</p>
       <div class="ref-pill" id="aowRefPill">BGL-00000000-0000</div>
-      <p>Account opening typically takes between 24 and 48 hours. We'll email you at <strong id="aowRefEmail"></strong> as your application progresses.</p>
+      <p>Account opening typically takes between 24 and 48 hours. We will email you at <strong id="aowRefEmail"></strong> as your application progresses.</p>
       <div style="display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;">
         <a class="btn btn-primary" id="aowTrackLink" href="/track-application">Track your application</a>
         <button class="btn btn-ghost" onclick="clearPersistedState(); location.reload();">Start another application</button>
@@ -536,7 +539,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <div class="eyebrow">Early access</div>
     <h3 id="waitlistTitle">Join the waitlist</h3>
-    <p class="sub">Tell us a little about you and we'll reach out the moment Tipping Point opens.</p>
+    <p class="sub">Tell us a little about you and we will reach out the moment Tipping Point opens.</p>
 
     <!-- Begin Brevo Form (real markup + submission logic, unmodified) -->
     <div class="sib-form">
@@ -550,7 +553,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div id="success-message" class="sib-form-message-panel" style="font-family:Helvetica, sans-serif; font-size:14px; text-align:left; color:#085229; background-color:#e7faf0; border-color:#13ce66;">
           <div class="sib-form-message-panel__text sib-form-message-panel__text--center">
             <svg viewBox="0 0 512 512" class="sib-icon sib-notification__icon"><path d="M256 8C119.033 8 8 119.033 8 256s111.033 248 248 248 248-111.033 248-248S392.967 8 256 8zm0 464c-118.664 0-216-96.055-216-216 0-118.663 96.055-216 216-216 118.664 0 216 96.055 216 216 0 118.663-96.055 216-216 216zm141.63-274.961L217.15 376.071c-4.705 4.667-12.303 4.637-16.97-.068l-85.878-86.572c-4.667-4.705-4.637-12.303.068-16.97l8.52-8.451c4.705-4.667 12.303-4.637 16.97.068l68.976 69.533 163.441-162.13c4.705-4.667 12.303-4.637 16.97.068l8.451 8.52c4.668 4.705 4.637 12.303-.068 16.97z"/></svg>
-            <span class="sib-form-message-panel__inner-text">Thank you for joining The Tipping Point Waitlist! We'll be in touch soon.</span>
+            <span class="sib-form-message-panel__inner-text">Thank you for joining The Tipping Point Waitlist! We will be in touch soon.</span>
           </div>
         </div>
         <div id="sib-container" class="sib-container--large sib-container--vertical">
@@ -638,7 +641,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <label>Your email</label>
         <input type="email" id="referEmail" placeholder="you@email.com">
       </div>
-      <p style="font-size:12px; color:rgba(22,36,26,0.5); margin:-8px 0 12px;">Required — this is where a verification code is sent when you check your referral stats on /referral-status.</p>
+      <p style="font-size:12px; color:rgba(22,36,26,0.5); margin:-8px 0 12px;">Required. This is where a verification code is sent when you check your referral stats on /referral-status.</p>
       <div class="field">
         <label>Preferred code</label>
         <input type="text" id="referCode" placeholder="e.g. TEMI2026" style="text-transform:uppercase;">
@@ -648,13 +651,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div id="referSuccessView" style="display:none; text-align:center;">
-      <div class="eyebrow">You're set</div>
+      <div class="eyebrow">You are all set</div>
       <h3>Your referral link is ready</h3>
-      <p class="sub">Share it — every account opened through it is automatically credited to you.</p>
+      <p class="sub">Share it, and every account opened through it is automatically credited to you.</p>
       <p style="font-size:12px; color:rgba(22,36,26,0.5); margin:16px 0 4px; text-align:left;">BGL account opening</p>
       <div style="background:var(--paper); border:1px solid var(--line-dark); border-radius:10px; padding:12px; font-family:'IBM Plex Mono', monospace; font-size:13px; word-break:break-all; margin-bottom:10px;" id="referLinkDisplay"></div>
       <button class="btn btn-ghost" style="width:100%; padding:11px;" onclick="copyReferLink(event)">Copy account link</button>
-      <p style="font-size:12.5px; color:rgba(22,36,26,0.55); margin-top:14px;">Your code: <strong id="referCodeDisplay"></strong> — check its status anytime at <a href="/referral-status" style="color:var(--green-deep);">/referral-status</a>.</p>
+      <p style="font-size:12.5px; color:rgba(22,36,26,0.55); margin-top:14px;">Your code: <strong id="referCodeDisplay"></strong>. Check its status anytime at <a href="/referral-status" style="color:var(--green-deep);">/referral-status</a>.</p>
     </div>
   </div>
 </div>
@@ -980,7 +983,7 @@ function copyReferLink(evt){
     btn.textContent = 'Copied!';
     setTimeout(()=>{ btn.textContent = original; }, 1500);
   }).catch(()=>{
-    alert('Could not copy automatically — please select and copy the link manually.');
+    alert('Could not copy automatically. Please select and copy the link manually.');
   });
 }
 
@@ -1241,7 +1244,7 @@ async function handleFile(prefix, key, input, id){
     return;
   }
   if(file.size > MAX_FILE_SIZE){
-    alert(`This file is ${formatMB(file.size)} — please upload a file under ${formatMB(MAX_FILE_SIZE)}. If it's a photo, try taking it at a lower resolution or compressing it first.`);
+    alert(`This file is ${formatMB(file.size)}. Please upload a file under ${formatMB(MAX_FILE_SIZE)}. If it is a photo, try taking it at a lower resolution or compressing it first.`);
     input.value = '';
     return;
   }
@@ -1307,7 +1310,7 @@ async function handleFile(prefix, key, input, id){
     wrap.classList.remove('uploading');
     hintEl.innerHTML = originalHint;
     input.value = '';
-    alert("We couldn't upload that file. Please try again, or contact clientservices@bglafrica.com if this keeps happening.");
+    alert("We could not upload that file. Please try again, or contact clientservices@bglafrica.com if this keeps happening.");
   } finally {
     activeUploads--;
     updateNextButtonState();
@@ -1334,7 +1337,7 @@ function bankingStepHtml(){
   const today = new Date().toISOString().slice(0, 10);
   return `
   <h2 class="aow-step-title">Banking &amp; direct settlement</h2>
-  <p class="aow-step-sub">Used to settle proceeds from your investments. Your CSCS Clearing House Number (CHN) isn't needed yet — BGL assigns this once your account is opened.</p>
+  <p class="aow-step-sub">Used to settle proceeds from your investments. Your CSCS Clearing House Number (CHN) is not needed yet. BGL assigns this once your account is opened.</p>
   <fieldset>
     <legend>Bank details</legend>
     <div class="aow-grid">
@@ -1408,7 +1411,7 @@ function corporateDocsStepHtml(){
 function sig2StepHtml(){
   const has = state.signatory2 && state.signatory2.hasSecondSignatory;
   return `<h2 class="aow-step-title">Authorised signatory 2</h2>
-  <p class="aow-step-sub">Some corporate accounts only need one authorised signatory — if that's the case here, select "No" below.</p>
+  <p class="aow-step-sub">Some corporate accounts only need one authorised signatory. If that is the case here, select "No" below.</p>
   <fieldset>
     <legend>Second signatory</legend>
     <div class="aow-grid single">
@@ -1555,7 +1558,7 @@ function nextOfKinFields(subtitle){
 
 function minorBankingStepHtml(){
   return `<h2 class="aow-step-title">Banking &amp; settlement</h2>
-  <p class="aow-step-sub">This is the minor's own bank account — not the guardian's — where investment proceeds will be settled.</p>
+  <p class="aow-step-sub">This is the minor's own bank account (not the guardian's), where investment proceeds will be settled.</p>
   <fieldset>
     <legend>Minor's bank account</legend>
     ${bankNameField('banking')}
@@ -1611,7 +1614,7 @@ function minorDeclarationFields(){
   return `<fieldset>
     <legend>Declaration</legend>
     <p style="font-size:13px; color:rgba(22,36,26,0.65); line-height:1.6; margin-bottom:16px;">
-      I confirm that all information given in this application is true, and that accounts must be adequately funded — any debit balance must be cleared within 3 days of its occurrence, attracting interest at two and a half times the prevailing treasury bill rate (or 22%, whichever is higher) if not cleared, and BGL Securities reserves the right to sell from the portfolio to clear an uncleared debit balance and accrued interest after 14 days.
+      I confirm that all information given in this application is true, and that accounts must be adequately funded; any debit balance must be cleared within 3 days of its occurrence, attracting interest at two and a half times the prevailing treasury bill rate (or 22%, whichever is higher) if not cleared, and BGL Securities reserves the right to sell from the portfolio to clear an uncleared debit balance and accrued interest after 14 days.
     </p>
   </fieldset>
   <fieldset>
@@ -1748,7 +1751,7 @@ function reviewGroup(title, rows){
   return `<div class="review-group"><h4>${title}</h4>${rows.map(r=>reviewRow(r[0],r[1])).join('')}</div>`;
 }
 function reviewRow(label, value){
-  return `<div class="review-row"><span>${label}</span><span>${value || '—'}</span></div>`;
+  return `<div class="review-row"><span>${label}</span><span>${value || 'Not provided'}</span></div>`;
 }
 function capitalize(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
 function getBankingStepIndex(){ return steps.findIndex(s=>s.id==='banking'); }
@@ -1763,25 +1766,20 @@ function typeStepHtml(){
     {id:'corporate', title:'Corporate', desc:'For businesses, companies and other corporate entities.'},
     {id:'minor', title:'Minor', desc:'For an account opened on behalf of a minor, by their guardian.'}
   ];
+  const isReactivation = state.account && state.account.applicationType === 'reactivation';
   return `<h2 class="aow-step-title">Choose account type</h2>
-  <p class="aow-step-sub">This determines the information we'll ask for next.</p>
+  <p class="aow-step-sub">This determines the information we will ask for next.</p>
+  <p style="font-size:13.5px; color:rgba(22,36,26,0.7); margin:-12px 0 20px;">
+    ${isReactivation ? 'You are reactivating an existing BGL account.' : 'You are opening a new BGL account.'}
+    <button type="button" onclick="switchApplicationType()" style="background:none; border:none; padding:0; margin-left:4px; color:var(--green-deep); font-weight:600; font-size:13.5px; cursor:pointer; text-decoration:underline;">${isReactivation ? 'Open a new account instead' : 'Reactivate an existing account instead'}</button>
+  </p>
   <div class="type-grid">
     ${types.map(t=>`
       <div class="type-card ${state.accountType===t.id?'selected':''}" onclick="selectType('${t.id}')">
         <div><h3>${t.title}</h3><p>${t.desc}</p></div>
         <div class="type-check"></div>
       </div>`).join('')}
-  </div>
-  <fieldset style="margin-top:28px;">
-    <legend>Application type</legend>
-    <div class="field" data-radio-group="account.applicationType">
-      <label>Is this a new account, or are you reactivating an existing/dormant BGL account?<span class="req">*</span></label>
-      <div class="radio-row">
-        <label class="radio-opt"><input type="radio" name="account_applicationType" value="new" data-field-radio="account.applicationType"> New account</label>
-        <label class="radio-opt"><input type="radio" name="account_applicationType" value="reactivation" data-field-radio="account.applicationType"> Reactivating an existing account</label>
-      </div>
-    </div>
-  </fieldset>`;
+  </div>`;
 }
 
 /* ---------- step config ---------- */
@@ -1830,11 +1828,21 @@ function buildSteps(type){
 }
 
 /* ---------- wizard engine ---------- */
-function startWizard(){
+function startWizard(applicationType){
+  if(!state.account) state.account = {};
+  state.account.applicationType = applicationType === 'reactivation' ? 'reactivation' : 'new';
   document.getElementById('aowEntry').style.display = 'none';
   document.getElementById('aowWizard').style.display = 'block';
   steps = buildSteps(null);
   currentStep = 0;
+  renderStep();
+  persistState();
+}
+
+function switchApplicationType(){
+  if(!state.account) state.account = {};
+  state.account.applicationType = state.account.applicationType === 'reactivation' ? 'new' : 'reactivation';
+  persistState();
   renderStep();
 }
 
@@ -1921,11 +1929,11 @@ async function checkForExistingCustomer(input){
       // expected to submit this exact form to reactivate, so a match
       // here is entirely normal, not disqualifying. What actually
       // routes admin to reactivate instead of opening a new account is
-      // the "Application type" question on step 1, not this check —
-      // this just nudges anyone who picked "New" by mistake.
+      // the new/reactivate choice made on the entry screen, not this
+      // check; this just nudges anyone who started a new account by mistake.
       warningEl.textContent = (state.account && state.account.applicationType === 'reactivation')
-        ? 'We found an existing BGL record matching this email — that lines up with reactivating an existing account.'
-        : "We found an existing BGL account matching this email. If this is your account, go back to Step 1 and choose \"Reactivating an existing account\" as your application type.";
+        ? 'We found an existing BGL record matching this email. That is consistent with reactivating an existing account.'
+        : "We found an existing BGL account matching this email. If this is your account, go back to the first step and choose \"Reactivate an existing account instead\".";
       warningEl.style.display = 'block';
     }
   } catch(err){
@@ -2021,12 +2029,8 @@ function goNext(){
     alert('Please choose an account type to continue.');
     return;
   }
-  // Runs on every step including 'type' now -- the account-type cards
-  // themselves aren't [data-field]/[data-radio-group] elements (they're
-  // handled directly by selectType()), so collectStep() only ever
-  // touches the new "Application type" radio group there, validating
-  // it the same way every other required field on every other step
-  // already is.
+  // Runs on every step, including 'type' (which has no form fields of
+  // its own; the account-type cards are handled by selectType()).
   const ok = collectStep();
   if(!ok){
     if(errorEl){
@@ -2114,7 +2118,7 @@ async function submitApplication(){
     showSuccess(result.applicationReference, getApplicantEmail());
   } catch(err){
     console.error('submit-application failed:', err);
-    errorEl.textContent = "We couldn't submit your application. Kindly contact clientservices@bglafrica.com.";
+    errorEl.textContent = "We could not submit your application. Kindly contact clientservices@bglafrica.com.";
     errorEl.style.display = 'block';
     nextBtn.disabled = false;
     nextBtn.textContent = 'Submit application';

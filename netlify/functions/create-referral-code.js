@@ -42,7 +42,7 @@ exports.handler = async (event) => {
       .maybeSingle();
     if (checkErr) throw checkErr;
     if (existing) {
-      return jsonResponse(409, { error: 'That code is already taken — please choose another.' });
+      return jsonResponse(409, { error: 'That code is already taken. Please choose another.' });
     }
 
     const { error: insertErr } = await supabase.from('referral_codes').insert({

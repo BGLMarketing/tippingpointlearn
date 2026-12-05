@@ -390,7 +390,7 @@ async function handleResumeLookup(res, body) {
       company: (corp && corp.company_info) || {},
       banking: appRow.banking_details || {},
       nextOfKin: appRow.next_of_kin_info || {},
-      account: { referredBy: appRow.referred_by || '' },
+      account: { referredBy: appRow.referred_by || '', applicationType: appRow.application_type || 'new' },
       files: {}
     };
     (docs || []).forEach((d) => {
