@@ -111,11 +111,16 @@ page like `/faq` or `/waitlist`.
   opening brand-new accounts for people who already had one on file
   instead of reactivating theirs. Two independent signals now handle
   this (`supabase/migration_customer_reactivation.sql`):
-  1. **`application_type`** — a required "New account / Reactivating
-     an existing account" question asked upfront, on the wizard's
-     very first step, regardless of what the applicant's email
-     matches. Shown on the review step and in the admin applications
-     list/detail view.
+  1. **`application_type`** — chosen on the entry screen with two
+     separate buttons, "Open an account with BGL" and "Reactivate your
+     BGL account", regardless of what the applicant's email matches.
+     The account-type step shows which was chosen with a link to switch.
+     Carried through "update requested" resubmissions, shown on the
+     review step and in the admin applications list/detail view.
+
+  Applicant-facing copy on `/open-account` avoids contractions ("we
+  will", not "we'll") and long dashes, since this is an official BGL
+  platform.
   2. **`existing_customer_id`** — set automatically server-side (never
      trusted from the client) whenever the primary applicant's email
      (individual/joint) or company email (corporate) matches a row in
