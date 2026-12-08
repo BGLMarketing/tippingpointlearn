@@ -900,19 +900,22 @@ async function tryResumeFromLink(reference, resumeToken){
     // direct API call.
   }
 
-  if(restoreState()){
-    document.getElementById('aowEntry').style.display = 'none';
-    document.getElementById('aowWizard').style.display = 'block';
-    renderStep();
-  }
+  const restored = restoreState();
   // A referral code arriving via a shared link (e.g. /open-account?ref=TEMI2026)
-  // takes priority even over a resumed session's existing value —
-  // clicking a link is an explicit signal.
-  const refParam = urlParams.get('ref');
+  // takes priority even over a resumed session's existing value, and is
+  // locked so the applicant can't change who gets credited. Applied before
+  // the first render so a restored step shows it straight away.
+  const refParam = (urlParams.get('ref') || '').trim();
   if(refParam){
     if(!state.account) state.account = {};
     state.account.referredBy = refParam;
+    state.account.referralLocked = true;
     persistState();
+  }
+  if(restored){
+    document.getElementById('aowEntry').style.display = 'none';
+    document.getElementById('aowWizard').style.display = 'block';
+    renderStep();
   }
 })();
 
@@ -1074,11 +1077,19 @@ function bankNameField(prefix){
 }
 
 function referralField(prefix){
+  const locked = state.account && state.account.referralLocked && state.account.referredBy;
+  const field = locked
+    ? `<div class="field full">
+        <label>Referred by / Relationship Manager</label>
+        <input type="text" data-field="${prefix}.referredBy" readonly aria-readonly="true" style="background:var(--paper-dim); color:rgba(22,36,26,0.75); cursor:not-allowed;">
+        <p style="font-size:12px; color:rgba(22,36,26,0.55); margin:6px 0 0;">Added from your referral link.</p>
+      </div>`
+    : textField(prefix,'referredBy','Referred by / Relationship Manager (optional)',false,'full');
   return `
   <fieldset>
     <legend>Referral</legend>
     <div class="aow-grid single">
-      ${textField(prefix,'referredBy','Referred by / Relationship Manager (optional)',false,'full')}
+      ${field}
     </div>
   </fieldset>`;
 }
