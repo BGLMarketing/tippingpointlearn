@@ -449,10 +449,13 @@ account referrals and their IPO subscription referrals together.
   Self-service codes land in the same `referral_codes` table as
   admin-created ones (distinguished only by `created_by =
   'self-service'`) and work identically everywhere. Visiting
-  `/open-account?ref=<code>` or `/dangote-ipo/subscribe?ref=<code>`
-  pre-fills the referral field automatically (reading the `ref` query
-  param on load), taking priority even over a resumed in-progress
-  session, since clicking a shared link is a clear, explicit signal.
+  `/open-account?ref=<code>` pre-fills the referral field automatically
+  (reading the `ref` query param on load), taking priority even over a
+  resumed in-progress session, since clicking a shared link is a clear,
+  explicit signal. The field is then read-only ("Added from your
+  referral link"), so the applicant can't change who gets credited;
+  `state.account.referralLocked` keeps it locked across reloads. This is
+  a form restriction, not a server-side check.
 - **Public stats — `/referral-status`, OTP-gated**: knowing the code
   alone is no longer enough — an agent requests a 6-digit verification
   code (`request-referral-otp.js`), which is emailed to whatever
