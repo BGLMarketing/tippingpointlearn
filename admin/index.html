@@ -853,7 +853,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="stat-value" id="stat-submitted">—</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Awaiting Compliance review</div>
+            <div class="stat-label">Awaiting Internal Control review</div>
             <div class="stat-value" id="stat-awaiting-compliance">—</div>
           </div>
           <div class="stat-card">
@@ -902,8 +902,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <select id="app-status-filter" onchange="loadApplications()">
               <option value="">All statuses</option>
               <option value="submitted">Start Client Service review</option>
-              <option value="under_review_client_service">Under Compliance review (stage 1)</option>
-              <option value="under_review_compliance">Under Compliance review (stage 2)</option>
+              <option value="under_review_client_service">Under Internal Control review</option>
+              <option value="under_review_compliance">Under Internal Control review (older)</option>
               <option value="account_opening_in_progress">Account opening in progress</option>
               <option value="needs_update">Update requested</option>
               <option value="opened">Opened</option>
@@ -981,10 +981,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="admins-panel" hidden>
       <p style="font-size:14px; color:rgba(22,36,26,0.65); margin-bottom:20px; line-height:1.55;">
         Every Supabase Auth user below can sign in to this dashboard. Assigning a role here controls which
-        account-opening review actions they're allowed to take — Client Service approves or rejects a newly
-        submitted application, Compliance handles both review stages before account opening, and Account Opening
-        marks applications opened or rejects them at that final stage. Unassigned admins can still view everything,
-        just can't act on the review pipeline.
+        account-opening review actions they are allowed to take. Client Service approves or rejects a newly
+        submitted application, Internal Control then approves or rejects it before account opening, and Account
+        Opening marks applications opened or rejects them at that final stage. Compliance, and admins with no role,
+        can still view everything but do not act on the review pipeline.
       </p>
       <table class="article-table">
         <thead>
@@ -1030,7 +1030,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button class="modal-close" onclick="closeReactivationApproveModal()" aria-label="Close">✕</button>
     <div class="eyebrow">Reactivation</div>
     <h3>Existing account details</h3>
-    <p class="sub">This applicant is reactivating an existing BGL account. Enter their existing CHN and CSCS Account Number before sending the application to Compliance.</p>
+    <p class="sub">This applicant is reactivating an existing BGL account. Enter their existing CHN and CSCS Account Number before sending the application to Internal Control.</p>
     <div class="field">
       <label for="reactivation-chn">Clearing House Number (CHN)</label>
       <input type="text" id="reactivation-chn">
@@ -1039,7 +1039,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <label for="reactivation-csc">CSCS Account Number</label>
       <input type="text" id="reactivation-csc">
     </div>
-    <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="confirmReactivationApprove()">Approve → send to Compliance</button>
+    <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="confirmReactivationApprove()">Approve → send to Internal Control</button>
     <div class="form-status" id="reactivation-modal-status"></div>
   </div>
 </div>
@@ -1452,7 +1452,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   };
 
   // The logged-in admin's own role in the account-opening review
-  // pipeline (client_service / compliance / account_opening / null).
+  // pipeline (client_service / internal_control / account_opening /
+  // compliance, which is view-only / null).
   // Fetched once on login via a direct RLS-protected read (admin_roles
   // is select-only from the browser) -- purely for showing/hiding
   // action buttons in the UI. The real enforcement happens server-side
@@ -1563,7 +1564,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   /* ============================================================
      MANAGE ADMINS (review-pipeline role mapping)
      ============================================================ */
-  const ADMIN_ROLE_LABELS = { client_service: 'Client Service', compliance: 'Compliance', account_opening: 'Account Opening' };
+  const ADMIN_ROLE_LABELS = { client_service: 'Client Service', internal_control: 'Internal Control', account_opening: 'Account Opening', compliance: 'Compliance (view only)' };
 
   async function loadAdminRoles(){
     const tbody = document.getElementById('admin-roles-table-body');
@@ -1661,7 +1662,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('stat-pending').textContent = rows.length - opened - rejected;
 
     // under_review_client_service and under_review_compliance are both
-    // Compliance's stage, shown as one combined "Awaiting Compliance
+    // Internal Control's stage, shown as one combined "Awaiting Internal Control
     // review" bucket since admin sees them as a single continuous
     // review, not two separate ones. Legacy 'under_review' rows
     // (pre-two-stage-pipeline) aren't counted in any of these three —
@@ -2022,8 +2023,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   // of this here can't let anyone actually skip a review stage.
   const REQUIRED_ROLE_BY_STATUS = {
     submitted: 'client_service',
-    under_review_client_service: 'compliance',
-    under_review_compliance: 'compliance',
+    under_review_client_service: 'internal_control',
+    under_review_compliance: 'internal_control', // older rows from the retired Compliance step
     account_opening_in_progress: 'account_opening',
     under_review: 'account_opening' // legacy pre-two-stage-pipeline rows
   };
@@ -2049,7 +2050,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     if(requiredRole && !isSuperAdmin() && currentAdminRole !== requiredRole){
       const roleLabel = ADMIN_ROLE_LABELS[requiredRole];
-      buttons += `<p style="font-size:13px; color:rgba(22,36,26,0.55); margin:0;">Awaiting a ${roleLabel} reviewer${currentAdminRole ? '' : ' — your admin account has no role assigned yet'}.</p>`;
+      buttons += `<p style="font-size:13px; color:rgba(22,36,26,0.55); margin:0;">Awaiting ${/^[AEIOU]/i.test(roleLabel) ? 'an' : 'a'} ${roleLabel} reviewer${currentAdminRole ? '' : '. Your admin account has no role assigned yet'}.</p>`;
     } else if(app.status === 'submitted'){
       const approveAction = app.application_type === 'reactivation'
         ? `openReactivationApproveModal('${app.id}')`
@@ -2059,13 +2060,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ${requestUpdateButtonHtml(app)}
         <button class="btn btn-ghost" style="color:#b3452f; border-color:#b3452f;" onclick="openRejectModal('${app.id}')">Reject</button>
       `;
-    } else if(app.status === 'under_review_client_service'){
-      buttons += `
-        <button class="btn btn-primary" onclick="advanceToCompliance('${app.id}')">Approve</button>
-        ${requestUpdateButtonHtml(app)}
-        <button class="btn btn-ghost" style="color:#b3452f; border-color:#b3452f;" onclick="openRejectModal('${app.id}')">Reject</button>
-      `;
-    } else if(app.status === 'under_review_compliance'){
+    } else if(app.status === 'under_review_client_service' || app.status === 'under_review_compliance'){
       buttons += `
         <button class="btn btn-primary" onclick="advanceToAccountOpening('${app.id}')">Approve → Account opening</button>
         ${requestUpdateButtonHtml(app)}
@@ -2124,17 +2119,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   // (under_review_client_service, account_opening_in_progress, etc.)
   // stays as the actual status machinery, since renaming that would
   // mean a migration and touching update-status.js's transition logic
-  // for no real benefit. under_review_client_service and
-  // under_review_compliance both display identically as "Under
-  // Compliance review" — they're two internal steps of the same
-  // Compliance-owned stage (see APPLICATION_TRANSITION_RULES in
-  // update-status.js), and showing them as two different-sounding
-  // statuses would just be confusing about who owns what.
+  // for no real benefit. under_review_client_service is the Internal
+  // Control review stage; under_review_compliance is only found on
+  // older rows from the retired Compliance step and is handled the same
+  // way (see APPLICATION_TRANSITION_RULES in update-status.js).
   const ACCOUNT_STATUS_LABELS = {
     submitted: 'Start Client Service review',
     under_review: 'Under review', // legacy, pre-two-stage-pipeline rows only
-    under_review_client_service: 'Under Compliance review',
-    under_review_compliance: 'Under Compliance review',
+    under_review_client_service: 'Under Internal Control review',
+    under_review_compliance: 'Under Internal Control review',
     account_opening_in_progress: 'Account opening in progress',
     needs_update: 'Update requested',
     opened: 'Opened',
@@ -2227,15 +2220,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     } catch(err){
       statusEl.textContent = err.message;
       statusEl.className = 'form-status error';
-    }
-  };
-
-  window.advanceToCompliance = async function(id){
-    try{
-      await callStatusUpdate({ applicationId: id, newStatus: 'under_review_compliance' });
-      await viewApplication(id);
-    } catch(err){
-      alert(err.message);
     }
   };
 

@@ -21,7 +21,7 @@ const {
 // tables — this file shares just the admin auth check and otherwise
 // keeps each handler's logic unchanged, dispatching on `domain`.
 
-const APPLICATION_TRANSITIONS = ['under_review_client_service', 'under_review_compliance', 'account_opening_in_progress', 'needs_update', 'opened', 'rejected'];
+const APPLICATION_TRANSITIONS = ['under_review_client_service', 'account_opening_in_progress', 'needs_update', 'opened', 'rejected'];
 const IPO_TRANSITIONS = ['payment_confirmed', 'payment_unconfirmed', 'pending_execution', 'executed', 'allotted'];
 
 // Which status an application can move to from its CURRENT status, and
@@ -29,11 +29,14 @@ const IPO_TRANSITIONS = ['payment_confirmed', 'payment_unconfirmed', 'pending_ex
 // an explicit approve or reject click from the role that owns it --
 // simply opening/viewing an application never changes its status.
 //
-// under_review_client_service and under_review_compliance are BOTH
-// "Compliance's" stage in the UI (displayed identically as "Under
-// Compliance review") -- Compliance clicks Approve twice to walk an
-// application through both internal statuses on the way to
-// account_opening_in_progress.
+// Pipeline: Client Service -> Internal Control -> Account Opening.
+// The status codes are internal only (the admin and tracker show their
+// own labels): under_review_client_service is the Internal Control
+// review stage, and Internal Control approves straight to
+// account_opening_in_progress. under_review_compliance is no longer
+// entered; rows still sitting there from the old Compliance step are
+// handled by Internal Control the same way. Compliance keeps its login
+// and read access but owns no step.
 // needs_update is reachable from every stage that can reject, gated to
 // the SAME role that stage's reject already requires -- "ask the
 // applicant to fix something" is just a softer alternative to
@@ -45,14 +48,14 @@ const APPLICATION_TRANSITION_RULES = {
     rejected: 'client_service'
   },
   under_review_client_service: {
-    under_review_compliance: 'compliance',
-    needs_update: 'compliance',
-    rejected: 'compliance'
+    account_opening_in_progress: 'internal_control',
+    needs_update: 'internal_control',
+    rejected: 'internal_control'
   },
   under_review_compliance: {
-    account_opening_in_progress: 'compliance',
-    needs_update: 'compliance',
-    rejected: 'compliance'
+    account_opening_in_progress: 'internal_control',
+    needs_update: 'internal_control',
+    rejected: 'internal_control'
   },
   account_opening_in_progress: {
     opened: 'account_opening',
@@ -70,7 +73,7 @@ const APPLICATION_TRANSITION_RULES = {
   }
 };
 
-const ADMIN_ROLES = ['client_service', 'compliance', 'account_opening'];
+const ADMIN_ROLES = ['client_service', 'internal_control', 'account_opening', 'compliance'];
 
 // Hardcoded rather than a row in admin_roles on purpose: the super
 // admin's identity has to exist independently of that table (otherwise
@@ -305,12 +308,12 @@ async function handleApplicationStatus(res, adminEmail, body) {
     }
 
     // A reactivation reuses the customer's existing CHN/CSCS, so Client
-    // Service records them when approving, before Compliance reviews.
+    // Service records them when approving, before Internal Control reviews.
     const isReactivationHandoff = newStatus === 'under_review_client_service' && appRow.application_type === 'reactivation';
     const handoffChn = (chn || '').trim();
     const handoffCsc = (cscAccountNumber || '').trim();
     if (isReactivationHandoff && (!handoffChn || !handoffCsc)) {
-      return res.status(400).json({ error: 'This is a reactivation — enter the existing CHN and CSCS Account Number before sending it to Compliance.' });
+      return res.status(400).json({ error: 'This is a reactivation — enter the existing CHN and CSCS Account Number before sending it to Internal Control.' });
     }
 
     const update = { status: newStatus };
@@ -321,17 +324,11 @@ async function handleApplicationStatus(res, adminEmail, body) {
         update.chn = handoffChn;
         update.csc_account_number = handoffCsc;
       }
-    } else if (newStatus === 'under_review_compliance') {
-      // Second review stage — reviewed_by is overwritten to whoever
-      // advanced it here; review_started_at is left as the original
-      // client-service review start. The full per-stage history
-      // (who, when, at which status) is captured in
-      // application_status_history regardless, via the insert below.
-      update.reviewed_by = adminEmail;
     } else if (newStatus === 'account_opening_in_progress') {
-      // Compliance has approved — this just marks the handoff to
-      // account opening itself. No new fields to set; the status
-      // change and the status-history row are the record of it.
+      // Internal Control has approved; this marks the handoff to
+      // account opening. reviewed_by records who approved it, and the
+      // status-history row below records the rest.
+      update.reviewed_by = adminEmail;
     } else if (newStatus === 'needs_update') {
       // A fresh, single-use token every time -- if this application
       // was previously sent an update request and ignored, that old
@@ -387,16 +384,10 @@ async function handleApplicationStatus(res, adminEmail, body) {
             applicantName: appRow.applicant_name,
             applicationReference: appRow.application_reference
           });
-        } else if (newStatus === 'under_review_compliance') {
-          // Intentionally no customer email — this is an internal
-          // handoff between review stages, not a change the
-          // applicant needs to hear about. They already know their
-          // application is under review from the previous stage.
         } else if (newStatus === 'account_opening_in_progress') {
-          // Same reasoning — another internal handoff (compliance
-          // clearance to the account-opening step itself), not
-          // something the applicant needs a separate email about.
-          // They'll hear from us once it's actually opened.
+          // Intentionally no customer email: an internal handoff
+          // (Internal Control clearance to account opening). They
+          // already know it's under review, and hear again once opened.
         } else if (newStatus === 'needs_update') {
           await sendApplicantNeedsUpdateEmail({
             applicantEmail: appRow.applicant_email,
