@@ -200,7 +200,7 @@ async function sendApplicantUnderReviewEmail({ applicantEmail, applicantName, ap
     <h2 style="font-size:18px; margin:0 0 16px; color:${BRAND.green};">Your application is under review</h2>
     <p style="font-size:14px; color:${BRAND.ink}; margin:0 0 12px;">Hi ${applicantName || 'there'},</p>
     <p style="font-size:14px; color:${BRAND.ink}; line-height:1.6; margin:0 0 12px;">
-      Your BGL Securities account opening request has moved to review by our compliance team.
+      Your BGL Securities account opening request is now being reviewed by our Internal Control team.
     </p>
     <p style="font-size:14px; color:${BRAND.muted}; margin:0 0 4px;">Application reference</p>
     <p style="font-size:16px; font-weight:bold; color:${BRAND.green}; margin:0 0 16px;">${applicationReference}</p>

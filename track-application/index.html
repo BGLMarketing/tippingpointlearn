@@ -733,14 +733,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // Mirrors the pipeline in update-status.js's APPLICATION_TRANSITION_RULES:
     // submitted -> under_review_client_service -> under_review_compliance
     // -> account_opening_in_progress -> opened. under_review_client_service
-    // and under_review_compliance are both Compliance's stage internally,
-    // so they collapse into one "Under Compliance review" step here rather
-    // than exposing that as two separate-looking stages to the applicant.
+    // is the Internal Control stage; under_review_compliance only appears
+    // on older rows from the retired Compliance step, so both show as one
+    // "Under Internal Control review" step here.
     const STAGE_ORDER = ['submitted', 'under_review_client_service', 'under_review_compliance', 'account_opening_in_progress', 'opened'];
     const steps = [
       { key: 'submitted', label: 'Application received', minIndex: 0 },
       { key: 'client_service', label: 'Under Client Service review', minIndex: 0 },
-      { key: 'compliance', label: 'Under Compliance review', minIndex: 1 },
+      { key: 'internal_control', label: 'Under Internal Control review', minIndex: 1 },
       { key: 'account_opening', label: 'Account opening in progress', minIndex: 3 },
       { key: 'final', label: data.status === 'rejected' ? 'Requires attention' : 'Account opened', minIndex: 4 }
     ];

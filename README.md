@@ -144,8 +144,8 @@ page like `/faq` or `/waitlist`.
   still confirms/edits before saving, this is never applied
   automatically. For a **Reactivation**, Client Service must enter the
   existing CHN and CSCS Account Number when approving at `submitted`
-  (enforced server-side in `update-status.js`), so Compliance reviews
-  with them already on the application; "Mark as opened" then
+  (enforced server-side in `update-status.js`), so Internal Control
+  reviews with them already on the application; "Mark as opened" then
   pre-fills from those saved values. `/track-application` only ever
   returns the CHN once the application is `opened`. Implemented as a `{checkEmail: '...'}` dispatch on
   `submit-application.js` rather than a new endpoint, to stay under
@@ -252,23 +252,24 @@ page like `/faq` or `/waitlist`.
     view (applicant/company info, banking, uploaded documents via
     short-lived signed URLs, and full status history), and the actions
     to move an application through the review pipeline:
-    `submitted → under_review_client_service → under_review_compliance
-    → account_opening_in_progress → opened`. Every stage requires an
-    explicit **Approve** or **Reject** click from the admin role that
-    owns it — simply opening/viewing an application never changes its
-    status. `under_review_client_service` and `under_review_compliance`
-    are both displayed to admin and to the applicant (on
-    `/track-application`) as one continuous "Under Compliance review"
-    stage, even though internally it's two statuses: a Compliance-role
-    admin approves twice in a row to walk an application from
-    `under_review_client_service` through `under_review_compliance` to
-    `account_opening_in_progress`. **Rejecting** is available at
+    **Client Service → Internal Control → Account Opening**, i.e.
+    `submitted → under_review_client_service → account_opening_in_progress
+    → opened`. Every stage requires an explicit **Approve** or **Reject**
+    click from the admin role that owns it — simply opening/viewing an
+    application never changes its status. `under_review_client_service`
+    is the Internal Control review stage (the status codes are internal;
+    admin and `/track-application` show "Under Internal Control review").
+    Internal Control replaced a two-step Compliance review in December
+    2026: `under_review_compliance` is no longer entered, and any older
+    application still sitting there is handled by Internal Control the
+    same way. Compliance keeps its login and can view everything, but no
+    longer owns a step. **Rejecting** is available at
     `submitted`, `under_review_client_service`,
     `under_review_compliance`, and `account_opening_in_progress`, and
     is terminal: a rejected applicant would need to submit a fresh
     application, there's no resubmit/edit flow.
     Every transition is gated by an **admin role** — Client Service
-    owns `submitted`, Compliance owns both `under_review_*` statuses,
+    owns `submitted`, Internal Control owns both `under_review_*` statuses,
     and Account Opening owns `account_opening_in_progress` (marking
     **opened**, which requires a CHN and CSCS Account Number, or
     **rejecting**, which requires a reason of at least 10 characters).
@@ -282,11 +283,12 @@ page like `/faq` or `/waitlist`.
     the UI shows. Run `supabase/migration_admin_roles.sql` once (after
     `schema.sql`) to create the `admin_roles` table this depends on —
     until an admin has a role assigned there, they can view everything
-    but can't act on any status transition.
+    but can't act on any status transition. Run
+    `supabase/migration_internal_control_role.sql` once to allow the
+    `internal_control` role (Compliance stays a valid, view-only role).
     Only the `under_review_client_service` transition emails the
-    applicant ("your application is under review") — the later moves
-    to `under_review_compliance` and `account_opening_in_progress` are
-    silent internal handoffs, since from the applicant's side nothing
+    applicant ("your application is under review") — the later move
+    to `account_opening_in_progress` is a silent internal handoff, since from the applicant's side nothing
     has visibly changed yet; `opened` and `rejected` both email the
     outcome. Run `supabase/migration_two_stage_review.sql` then
     `supabase/migration_account_opening_in_progress.sql` once (after
